@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Xose Pérez
+# SPDX-License-Identifier: Apache-2.0
+#
 # Ignore all dotfiles by default, except for specific ones listed below
 .*
 !.gitignore
