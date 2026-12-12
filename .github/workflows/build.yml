@@ -42,7 +42,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Ring helper unit test
         shell: bash
+        # GitHub runs container steps without the image's entrypoint, so ESP-IDF's own tools
+        # (cmake among them) are not on the PATH: install the host ones instead. The image is
+        # here for its ESP-IDF tree, whose Unity the test builds.
         run: |
+          apt-get update -qq && apt-get install -y -qq gcc libc6-dev libasan8 libubsan1 cmake make
           cmake -S test/host -B build/host
           cmake --build build/host
           ctest --test-dir build/host --output-on-failure
