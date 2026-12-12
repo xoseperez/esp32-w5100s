@@ -1,0 +1,24 @@
+version: "0.1.0"
+description: "WIZnet W5100S SPI Ethernet driver (MACRAW mode) for ESP-IDF's esp_eth"
+url: "https://github.com/xoseperez/esp32-w5100s"
+repository: "https://github.com/xoseperez/esp32-w5100s.git"
+issues: "https://github.com/xoseperez/esp32-w5100s/issues"
+license: "Apache-2.0"
+maintainers:
+  - "Xose Pérez"
+tags:
+  - ethernet
+  - spi
+  - wiznet
+  - w5100s
+dependencies:
+  idf: ">=5.5"
+files:
+  # .gitignore keeps out build output, the development workspace and agent files
+  use_gitignore: true
+  exclude:
+    - ".git/**/*"
+    - ".github/**/*"
+    - ".gitignore"
+    - ".clang-format"
+    - "test/**/*"

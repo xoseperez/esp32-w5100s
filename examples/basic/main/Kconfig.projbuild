@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 Xose Pérez
+# SPDX-License-Identifier: Apache-2.0
+#
+# Defaults: the ESP32-S3 ones are a RAK3312 core on a RAK19007 base with a RAK13800 in its IO slot
+# (tested). The ESP32 and ESP32-C3 ones use the SPI host's IO MUX pins, as ESP-IDF's Ethernet
+# examples do (not tested with this driver).
+
+menu "W5100S example"
+
+    config EXAMPLE_SPI_HOST
+        int "SPI host (1 = SPI2, 2 = SPI3)"
+        range 1 2
+        default 2 if IDF_TARGET_ESP32S3
+        default 1
+
+    config EXAMPLE_SCLK_GPIO
+        int "SCLK GPIO"
+        range 0 48
+        default 13 if IDF_TARGET_ESP32S3
+        default 6 if IDF_TARGET_ESP32C3
+        default 14
+
+    config EXAMPLE_MOSI_GPIO
+        int "MOSI GPIO"
+        range 0 48
+        default 11 if IDF_TARGET_ESP32S3
+        default 7 if IDF_TARGET_ESP32C3
+        default 13
+
+    config EXAMPLE_MISO_GPIO
+        int "MISO GPIO"
+        range 0 48
+        default 10 if IDF_TARGET_ESP32S3
+        default 2 if IDF_TARGET_ESP32C3
+        default 12
+
+    config EXAMPLE_CS_GPIO
+        int "CS GPIO"
+        range 0 48
+        default 12 if IDF_TARGET_ESP32S3
+        default 10 if IDF_TARGET_ESP32C3
+        default 15
+
+    config EXAMPLE_INT_GPIO
+        int "INTn GPIO (-1 to poll instead)"
+        range -1 48
+        default 39 if IDF_TARGET_ESP32S3
+        default 4
+
+    config EXAMPLE_POLL_PERIOD_MS
+        int "Receive poll period without an interrupt line (ms)"
+        range 1 1000
+        default 10
+
+    config EXAMPLE_RST_GPIO
+        int "RSTn GPIO (-1 for none)"
+        range -1 48
+        default 41 if IDF_TARGET_ESP32S3
+        default -1
+
+    config EXAMPLE_POWER_GPIO
+        int "GPIO that switches the module's supply on (-1 for none)"
+        range -1 48
+        default 14 if IDF_TARGET_ESP32S3
+        default -1
+        help
+            Driven high before the chip is reset. On the RAK19007 base, IO2 (GPIO 14) switches the
+            3V3_S rail that feeds the IO slot.
+
+    config EXAMPLE_SPI_CLOCK_MHZ
+        int "SPI clock (MHz)"
+        range 1 33
+        default 8
+        help
+            The W5100S needs 90 ns from the address of a read to its first data byte, and pins
+            routed through the GPIO matrix add about 25 ns more, so 8 MHz is the safe default.
+            See the component's README before going higher.
+
+endmenu

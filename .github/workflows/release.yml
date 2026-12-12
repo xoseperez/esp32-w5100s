@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Xose Pérez
+# SPDX-License-Identifier: Apache-2.0
+#
+# Publishes the component to the ESP Component Registry when a v<version> tag is pushed. The
+# registry trusts this workflow through OIDC (a Trusted Uploader for this repository on the
+# component's Permissions page), so no token is stored.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag and manifest agree on the version
+        run: |
+          test "${GITHUB_REF_NAME#v}" = "$(sed -n 's/^version: "\(.*\)"/\1/p' idf_component.yml)"
+      - uses: espressif/upload-components-ci-action@v2
+        with:
+          components: "esp32-w5100s: ."
+          namespace: "xoseperez"

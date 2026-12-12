@@ -1,0 +1,17 @@
+# Ignore all dotfiles by default, except for specific ones listed below
+.*
+!.gitignore
+!.github
+!.clang-format
+
+# Agent tooling, kept local
+AGENTS.md
+CLAUDE.md
+
+# Build output and generated configuration
+build*/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+dist/

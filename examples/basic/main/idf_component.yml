@@ -1,0 +1,6 @@
+dependencies:
+  idf: ">=5.5"
+  xoseperez/esp32-w5100s:
+    version: "*"
+    # The component in this repository; ignored when the example is downloaded from the registry
+    override_path: "../../../"

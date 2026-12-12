@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: 2026 Xose Pérez
+# SPDX-License-Identifier: Apache-2.0
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  example:
+    name: example (${{ matrix.idf }}, ${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        idf: ["v5.5.3", "release-v6.0"]
+        target: [esp32, esp32s3, esp32c3]
+    container: espressif/idf:${{ matrix.idf }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The example finds the component through override_path, which needs the folder to
+          # carry the component's name.
+          path: esp32-w5100s
+      - name: Build examples/basic
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd esp32-w5100s/examples/basic
+          idf.py set-target ${{ matrix.target }} build 2>&1 | tee build.log
+          test "${PIPESTATUS[0]}" -eq 0
+      - name: No compiler warnings from the driver
+        shell: bash
+        run: |
+          ! grep -E 'esp32-w5100s/(src|include)/[^:]+:[0-9]+:[0-9]+: warning:' esp32-w5100s/examples/basic/build.log
+
+  host-test:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ring helper unit test
+        shell: bash
+        run: |
+          cmake -S test/host -B build/host
+          cmake --build build/host
+          ctest --test-dir build/host --output-on-failure
+
+  package:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: esp32-w5100s
+      - name: Pack the component as the registry would
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd esp32-w5100s
+          compote component pack --name esp32-w5100s
+          tar tzf dist/esp32-w5100s_*.tgz | sort
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Pinned: clang-format versions lay out the same code differently.
+      - name: Install clang-format
+        run: pip install clang-format==21.1.8
+      - name: Formatting
+        run: clang-format --dry-run --Werror $(git ls-files '*.[ch]')
+      - name: Tag and manifest agree on the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          test "${GITHUB_REF_NAME#v}" = "$(sed -n 's/^version: "\(.*\)"/\1/p' idf_component.yml)"
