@@ -110,6 +110,10 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, on_got_ip, NULL));
     ESP_ERROR_CHECK(esp_eth_start(eth));
 
+    /* The driver's receive task, found by the name the driver gives it. How much of its stack it has
+     * used shows how far mac_config.rx_task_stack_size could be trimmed, or must grow. */
+    TaskHandle_t rx_task = xTaskGetHandle("w5100s_tsk");
+
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(30000));
         eth_w5100s_stats_t stats;
@@ -119,6 +123,12 @@ void app_main(void)
                      " rx_resyncs=%" PRIu32 " clock_low_waits=%" PRIu32,
                      stats.rx_frames, stats.tx_frames, stats.rx_header_splits + stats.rx_payload_splits,
                      stats.tx_splits, stats.rx_resyncs, stats.clock_low_waits);
+        }
+        /* The high-water mark is the least stack the task has had free since it started, in bytes on
+         * ESP-IDF. Skipped without a handle: given NULL, FreeRTOS would report this task's own stack. */
+        if (rx_task != NULL) {
+            const uint32_t used = mac_config.rx_task_stack_size - (uint32_t)uxTaskGetStackHighWaterMark(rx_task);
+            ESP_LOGI(TAG, "rx_stack_used=%" PRIu32 "/%" PRIu32, used, mac_config.rx_task_stack_size);
         }
     }
 }

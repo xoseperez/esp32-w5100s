@@ -1,6 +1,6 @@
 # W5100S basic example
 
-Brings up a WIZnet W5100S on SPI as the board's Ethernet interface: the link comes up, DHCP gives an address, and the driver's counters are logged every 30 seconds.
+Brings up a WIZnet W5100S on SPI as the board's Ethernet interface: the link comes up, DHCP gives an address, and every 30 seconds the driver's counters are logged, with how much of its receive task's stack has been used at most (`rx_stack_used`, against `rx_task_stack_size` in `eth_mac_config_t`).
 
 ```
 idf.py set-target esp32s3
@@ -25,4 +25,5 @@ I (...) w5100s.mac: version=0x51
 I (...) w5100s_basic: link up: 100 Mb/s, full duplex
 I (...) w5100s_basic: address 192.168.1.50, gateway 192.168.1.1
 I (...) w5100s_basic: rx_frames=... tx_frames=... rx_splits=... tx_splits=... rx_resyncs=0 clock_low_waits=2
+I (...) w5100s_basic: rx_stack_used=.../4096
 ```

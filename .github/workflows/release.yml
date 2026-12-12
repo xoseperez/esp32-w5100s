@@ -3,15 +3,23 @@
 #
 # Publishes the component to the ESP Component Registry when a v<version> tag is pushed. The
 # registry trusts this workflow through OIDC (a Trusted Uploader for this repository on the
-# component's Permissions page), so no token is stored.
+# component's Permissions page), so no token is stored. A version can be uploaded only once, so the
+# whole CI runs first and the upload waits for it.
 name: Release
 
 on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: read
+
 jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
   upload:
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: read

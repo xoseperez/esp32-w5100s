@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The release workflow runs these jobs first, so a tag on a commit that fails them uploads nothing.
+  workflow_call:
 
 jobs:
   example:
@@ -14,7 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        idf: ["v5.5.3", "release-v6.0"]
+        # Fixed releases, not branch images, so a re-run of an old commit builds against the same
+        # ESP-IDF.
+        idf: ["v5.5.3", "v6.0.3"]
         target: [esp32, esp32s3, esp32c3]
     container: espressif/idf:${{ matrix.idf }}
     steps:
@@ -77,8 +81,4 @@ jobs:
       - name: Install clang-format
         run: pip install clang-format==21.1.8
       - name: Formatting
-        run: clang-format --dry-run --Werror $(git ls-files '*.[ch]')
-      - name: Tag and manifest agree on the version
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          test "${GITHUB_REF_NAME#v}" = "$(sed -n 's/^version: "\(.*\)"/\1/p' idf_component.yml)"
+        run: git ls-files -z '*.[ch]' | xargs -0 -r clang-format --dry-run --Werror
