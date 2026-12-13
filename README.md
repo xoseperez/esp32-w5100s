@@ -98,7 +98,7 @@ ESP32-S3 (RAK3312 on a RAK19007) with a RAK13800, SPI at 8 MHz through the GPIO 
 | Link loss (the far end's port taken down), 35 times | seen within 2 s each time, at most 1.81 s (`esp_eth`'s 2 s link poll) |
 | ARP and filtering | one ARP reply per request, none for 0.0.0.0; frames for other MACs dropped |
 | Receive-ring resynchronisation, 50 on request under 100 pings/s | no reception stall, no loss |
-| Memory | 16.9 KB of flash at `-O2` (17.9 KB at the example's default `-Og`), 26 bytes of IRAM, no static RAM; 200 + 92 + 8 bytes of driver state, a 1,522-byte DMA receive buffer, a 4 KB receive-task stack (1.45 KB used at most). An application that never calls the constructors links none of it |
+| Memory | 17.0 KB of flash at `-O2` (17.9 KB at the example's default `-Og`), 26 bytes of IRAM, no static RAM; 200 + 92 + 8 bytes of driver state, a 1,522-byte DMA receive buffer, a 4 KB receive-task stack (1.45 KB used at most). An application that never calls the constructors links none of it |
 
 ## Origin
 
@@ -122,7 +122,7 @@ The derived files keep Espressif's copyright line, add ours, and say at the top 
 - `w5100s_clock_ready`, `w5100s_clock_low_for` (new): the low-clock windows. The deadline is set just before the `PHYCR1` write that starts a window, and readers check it again after waiting, so a longer window opened meanwhile by another task isn't missed. This sits above the SPI driver, so a custom SPI driver gets it too.
 - `w5100s_write_buffer`, `w5100s_read_buffer`, `w5100s_read_rx_header`: transfers past a ring's end are split with `w5100s_ring_spans()`, and counted.
 - `w5100s_read16`, `w5100s_write16`, `w5100s_read16_stable`: big-endian 16-bit registers; counters the chip updates (`Sn_TX_FSR`, `Sn_RX_RSR`) are read until two reads agree.
-- `w5100s_reset`: `MR[RST]`, polled until it clears. It leaves the PHY running (measured), so it opens no low-clock window.
+- `w5100s_reset`: `MR[RST]`, polled until it clears. It leaves the PHY running (measured), so it opens no low-clock window. A timeout names the last `MR` value read, so a bus where nothing answers (all ones: no chip driving MISO) can be told from a chip that is there but stuck in reset.
 - `w5100s_verify_id`: `VERR` must read `0x51`.
 - `w5100s_setup_default`: sockets 1–3 give up their buffers before socket 0 takes 8 KB of each; `MR[PB]` by read-modify-write; `SIPR` = 127.0.0.1; multicast block in `S0_MR2` (`MMBLK`); `S0_MSS` = 1514 before OPEN, as the datasheet asks (it reads 0 after the write and 1472 once open, and full-size frames pass either way); `INTPTMR` instead of the W5500's `INTLEVEL`.
 - `emac_w5100s_start`: checks that socket 0 really opened in MACRAW mode.

@@ -368,7 +368,7 @@ static esp_err_t w5100s_reset(emac_w5100s_t *emac)
         }
         vTaskDelay(pdMS_TO_TICKS(10));
     }
-    ESP_GOTO_ON_FALSE(to < emac->sw_reset_timeout_ms / 10, ESP_ERR_TIMEOUT, err, TAG, "reset timeout");
+    ESP_GOTO_ON_FALSE(to < emac->sw_reset_timeout_ms / 10, ESP_ERR_TIMEOUT, err, TAG, "reset timeout, MR=0x%02x", mr);
 
 err:
     return ret;
