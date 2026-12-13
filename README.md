@@ -94,11 +94,11 @@ ESP32-S3 (RAK3312 on a RAK19007) with a RAK13800, SPI at 8 MHz through the GPIO 
 | Check | Result |
 |---|---|
 | 100,164 echo requests, 0–1,472 bytes, 10 ms apart | all answered, no corrupted payload |
-| Round trip, 56 / 1,472 bytes | 1.65 / 4.9 ms with the interrupt line; 8.1 / 9.8 ms polled every 10 ms |
-| Link loss (cable pulled), 35 times | seen within 2 s each time (`esp_eth`'s 2 s link poll) |
+| Round trip, 56 / 1,472 bytes | 1.7 / 4.9 ms with the interrupt line; 6.5–8.1 / 9.4–9.8 ms polled every 10 ms (pings 10 ms apart fall into step with the poll, so this varies between runs) |
+| Link loss (the far end's port taken down), 35 times | seen within 2 s each time, at most 1.81 s (`esp_eth`'s 2 s link poll) |
 | ARP and filtering | one ARP reply per request, none for 0.0.0.0; frames for other MACs dropped |
 | Receive-ring resynchronisation, 50 on request under 100 pings/s | no reception stall, no loss |
-| Memory | 16.8 KB of flash; 200 + 92 bytes of driver state, a 1,522-byte DMA receive buffer, a 4 KB receive-task stack (1.45 KB used at most) |
+| Memory | 16.9 KB of flash at `-O2` (17.9 KB at the example's default `-Og`), 26 bytes of IRAM, no static RAM; 200 + 92 + 8 bytes of driver state, a 1,522-byte DMA receive buffer, a 4 KB receive-task stack (1.45 KB used at most). An application that never calls the constructors links none of it |
 
 ## Origin
 
